@@ -8,4 +8,19 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    build: {
+        // Ensure all assets are bundled for offline use
+        rollupOptions: {
+            output: {
+                manualChunks: undefined,
+            },
+        },
+        // Copy to public/build for production
+        outDir: 'public/build',
+    },
+    server: {
+        // Allow LAN access during development
+        host: '0.0.0.0',
+    },
 });
+

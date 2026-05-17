@@ -32,6 +32,20 @@ class DatabaseSeeder extends Seeder
             'role'     => 'secretaire',
         ]);
 
+        $infirmier = User::create([
+            'name'     => 'Marie Laurent',
+            'email'    => 'infirmier@easyclinique.ma',
+            'password' => Hash::make('password'),
+            'role'     => 'infirmier',
+        ]);
+
+        $admin = User::create([
+            'name'     => 'Admin Cabinet',
+            'email'    => 'admin@easyclinique.ma',
+            'password' => Hash::make('password'),
+            'role'     => 'admin',
+        ]);
+
         // ─── 30 Patients ────────────────────────────────────────────────
         $patients = Patient::factory(30)->create([
             'medecin_traitant_id' => $medecin->id,
@@ -138,7 +152,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->command->info('✅ EasyClinique seeded successfully!');
+        $this->command->info('   👑 Admin : admin@easyclinique.ma / password');
         $this->command->info('   👨‍⚕️ Médecin : dr.martin@easyclinique.ma / password');
+        $this->command->info('   👩‍⚕️ Infirmier : infirmier@easyclinique.ma / password');
         $this->command->info('   👩‍💼 Secrétaire : secretaire@easyclinique.ma / password');
     }
 }

@@ -4,173 +4,260 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Ordonnance</title>
+    @php
+        use App\Models\ClinicSetting;
+        $s = ClinicSetting::all_as_array();
+        $doctorName  = $s['doctor_name_fr']  ?? 'Dr. Ala-eddine MOUQLA';
+        $doctorTitle = $s['doctor_title_fr'] ?? 'MEDECIN GENERALISTE';
+        $qual1 = $s['doctor_qual1_fr'] ?? '';
+        $qual2 = $s['doctor_qual2_fr'] ?? '';
+        $qual3 = $s['doctor_qual3_fr'] ?? '';
+        $qual4 = $s['doctor_qual4_fr'] ?? '';
+        $city    = $s['clinic_city']      ?? 'Oujda';
+        $address = $s['clinic_address']   ?? '';
+        $fix     = $s['clinic_phone_fix'] ?? '';
+        $gsm     = $s['clinic_phone_gsm'] ?? '';
+    @endphp
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
             font-family: 'DejaVu Sans', Arial, sans-serif;
-            font-size: 11pt;
-            color: #172B4D;
-            background: #fff;
-        }
-        .header {
-            border-bottom: 2px solid #1A6B8A;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .header-left h1 {
-            font-size: 16pt;
-            color: #1A6B8A;
-            font-weight: bold;
-        }
-        .header-left p { font-size: 9pt; color: #6B7A99; margin-top: 3px; }
-        .header-right { text-align: right; font-size: 9pt; color: #6B7A99; }
-        .badge {
-            display: inline-block;
-            background: #1A6B8A;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
             font-size: 10pt;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-        .patient-box {
-            background: #F7F8FC;
-            border-left: 4px solid #1A6B8A;
-            padding: 12px 16px;
-            margin-bottom: 20px;
-            border-radius: 0 8px 8px 0;
-        }
-        .patient-box h3 { font-size: 12pt; color: #172B4D; font-weight: bold; }
-        .patient-box p { font-size: 9pt; color: #6B7A99; margin-top: 4px; }
-        .rx-title {
-            font-size: 14pt;
-            color: #1A6B8A;
-            font-weight: bold;
-            margin: 20px 0 15px;
-            padding-bottom: 8px;
-            border-bottom: 1px dashed #E8F4F8;
-        }
-        .rx-title span { font-size: 18pt; }
-        .medication {
-            margin-bottom: 16px;
-            padding: 12px 14px;
-            border: 1px solid #E8F4F8;
-            border-radius: 8px;
+            color: #1a7a9a;
             background: #fff;
         }
-        .medication .num {
-            display: inline-block;
-            width: 22px;
-            height: 22px;
-            background: #1A6B8A;
-            color: white;
-            border-radius: 50%;
+
+        /* ===== HEADER ===== */
+        .header {
+            width: 100%;
+            border-bottom: 2px solid #1a7a9a;
+            padding: 16px 28px 12px 28px;
+            overflow: hidden;
+        }
+
+        .header-left {
+            float: left;
+            width: 42%;
+        }
+
+        .header-center {
+            float: left;
+            width: 16%;
             text-align: center;
-            font-size: 9pt;
-            line-height: 22px;
+            padding-top: 5px;
+        }
+
+        .header-right {
+            float: right;
+            width: 42%;
+            text-align: right;
+        }
+
+        .doctor-name {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #1a7a9a;
+            line-height: 1.3;
+        }
+        .doctor-title {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #1a7a9a;
+            margin-bottom: 5px;
+        }
+        .header-left p,
+        .header-right p {
+            font-size: 8pt;
+            color: #1a7a9a;
+            line-height: 1.65;
+        }
+
+        /* Caducée via caractère Unicode */
+        .caducee-symbol {
+            font-size: 42pt;
+            color: #1a7a9a;
+            line-height: 1;
+        }
+
+        /* ===== CORPS ===== */
+        .body-wrapper {
+            padding: 18px 28px 130px 28px;
+        }
+
+        /* Grand cadre bordé */
+        .prescription-box {
+            border: 2px solid #1a7a9a;
+            border-radius: 8px;
+            padding: 22px 24px 30px 24px;
+            min-height: 560px;
+        }
+
+        /* Titre ORDONNANCE */
+        .title-ordonnance {
+            text-align: center;
+            font-size: 19pt;
+            font-weight: bold;
+            color: #1a7a9a;
+            text-decoration: underline;
+            letter-spacing: 3px;
+            margin-bottom: 28px;
+        }
+
+        /* Lignes date / nom */
+        .info-row {
+            font-size: 10.5pt;
+            color: #1a7a9a;
+            margin-bottom: 8px;
+        }
+
+        /* Séparateur interne */
+        .inner-sep {
+            border: none;
+            border-top: 1px solid #b0d8e8;
+            margin: 14px 0 18px 0;
+        }
+
+        /* ===== MÉDICAMENTS ===== */
+        .med-item {
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .med-num {
+            float: left;
+            width: 20px;
+            height: 20px;
+            background: #1a7a9a;
+            color: #fff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 8.5pt;
+            line-height: 20px;
             font-weight: bold;
             margin-right: 8px;
+            margin-top: 1px;
         }
-        .medication .name { font-weight: bold; font-size: 11pt; }
-        .medication .posologie { color: #6B7A99; font-size: 10pt; margin-top: 4px; padding-left: 30px; }
-        .medication .duree { color: #1A6B8A; font-size: 9pt; margin-top: 2px; padding-left: 30px; }
+
+        .med-content {
+            margin-left: 28px;
+        }
+
+        .med-name {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #1a7a9a;
+        }
+
+        .med-detail {
+            font-size: 9.5pt;
+            color: #1a7a9a;
+            margin-top: 2px;
+            padding-left: 4px;
+            line-height: 1.5;
+        }
+
+        .no-med {
+            font-style: italic;
+            color: #aaa;
+            font-size: 9.5pt;
+        }
+
+        /* ===== FOOTER fixe ===== */
         .footer {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            border-top: 1px solid #E8F4F8;
-            padding: 12px 20px;
-            font-size: 8pt;
-            color: #6B7A99;
+            border-top: 1.5px solid #1a7a9a;
+            padding: 8px 28px;
+            text-align: center;
+            font-size: 8.5pt;
+            color: #1a7a9a;
+            background: #fff;
         }
-        .footer-content { display: flex; justify-content: space-between; align-items: flex-end; }
-        .signature-box {
-            text-align: right;
-            width: 200px;
+
+        .footer p { margin: 2px 0; }
+
+        /* Clearfix */
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
         }
-        .signature-line {
-            border-top: 1px solid #172B4D;
-            margin-top: 50px;
-            padding-top: 5px;
-            font-size: 9pt;
-        }
-        .date-box { margin-top: 20px; font-size: 10pt; }
     </style>
 </head>
 <body>
 
-    {{-- En-tête médecin --}}
-    <div class="header">
+    {{-- ===== EN-TÊTE ===== --}}
+    <div class="header clearfix">
+
+        {{-- Gauche : informations françaises (dynamique depuis DB) --}}
         <div class="header-left">
-            <h1>🏥 EasyClinique</h1>
-            <p><strong>Dr. {{ $medecin->name }}</strong></p>
-            @if($medecin->specialite)
-                <p>{{ $medecin->specialite }}</p>
-            @endif
-            @if($medecin->rpps)
-                <p>N° RPPS : {{ $medecin->rpps }}</p>
-            @endif
+            <div class="doctor-name">{{ $doctorName }}</div>
+            <div class="doctor-title">{{ $doctorTitle }}</div>
+            @if($qual1)<p>{{ $qual1 }}</p>@endif
+            @if($qual2)<p>{{ $qual2 }}</p>@endif
+            @if($qual3)<p>{{ $qual3 }}</p>@endif
+            @if($qual4)<p>{{ $qual4 }}</p>@endif
         </div>
+
+        {{-- Centre : caducée --}}
+        <div class="header-center">
+            <div class="caducee-symbol">&#9877;</div>
+        </div>
+
+        {{-- Droite : image de l'en-tête arabe --}}
         <div class="header-right">
-            <p>EasyClinique</p>
-            <p>Cabinet médical</p>
-            <p>Tél : +212 5xx xxx xxx</p>
+            <img src="{{ public_path('images/arabic_header.png') }}" width="200" alt="en-tete arabe" />
+        </div>
+
+    </div>
+
+    {{-- ===== CORPS ===== --}}
+    <div class="body-wrapper">
+        <div class="prescription-box">
+
+            <div class="title-ordonnance">ORDONNANCE</div>
+
+            <p class="info-row">{{ $city }} le :&nbsp;&nbsp;<strong>{{ $consultation->date->format('d/m/Y') }}</strong></p>
+
+            <p class="info-row">
+                Nom et prénom :&nbsp;&nbsp;<strong>{{ $patient->nom_complet }}</strong>
+                @if($patient->age)
+                    &nbsp;&nbsp;&nbsp;&nbsp;Âge :&nbsp;<strong>{{ $patient->age }} ans</strong>
+                @endif
+            </p>
+
+            <hr class="inner-sep">
+
+            {{-- Liste des médicaments --}}
+            @if($prescriptions->isEmpty())
+                <p class="no-med">Aucun médicament prescrit.</p>
+            @else
+                @foreach($prescriptions as $i => $rx)
+                    <div class="med-item clearfix">
+                        <div class="med-num">{{ $i + 1 }}</div>
+                        <div class="med-content">
+                            <div class="med-name">{{ $rx->medicament }}</div>
+                            @if($rx->posologie)
+                                <div class="med-detail">{{ $rx->posologie }}</div>
+                            @endif
+                            @if($rx->duree)
+                                <div class="med-detail">Durée : {{ $rx->duree }}</div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+
         </div>
     </div>
 
-    <div class="badge">⚕ ORDONNANCE MÉDICALE</div>
-
-    {{-- Patient --}}
-    <div class="patient-box">
-        <h3>{{ $patient->nom_complet }}</h3>
-        <p>
-            Né(e) le : {{ $patient->date_naissance?->format('d/m/Y') ?? '—' }}
-            @if($patient->age) ({{ $patient->age }} ans) @endif
-            &nbsp;|&nbsp; Sexe : {{ $patient->sexe === 'M' ? 'Masculin' : ($patient->sexe === 'F' ? 'Féminin' : 'Autre') }}
-            @if($patient->cin) &nbsp;|&nbsp; CIN : {{ $patient->cin }} @endif
-        </p>
-    </div>
-
-    <div class="date-box">
-        <p>Date : <strong>{{ $consultation->date->format('d/m/Y') }}</strong></p>
-    </div>
-
-    {{-- Médicaments --}}
-    <div class="rx-title"><span>℞</span> Prescription</div>
-
-    @if($prescriptions->isEmpty())
-        <p style="color:#6B7A99; font-style:italic;">Aucun médicament prescrit.</p>
-    @else
-        @foreach($prescriptions as $i => $rx)
-            <div class="medication">
-                <div>
-                    <span class="num">{{ $i + 1 }}</span>
-                    <span class="name">{{ $rx->medicament }}</span>
-                </div>
-                <p class="posologie">{{ $rx->posologie }}</p>
-                <p class="duree">⏱ Durée : {{ $rx->duree }}</p>
-            </div>
-        @endforeach
-    @endif
-
-    {{-- Footer --}}
+    {{-- ===== PIED DE PAGE ===== --}}
     <div class="footer">
-        <div class="footer-content">
-            <div>
-                <p>Document généré le {{ now()->format('d/m/Y à H:i') }}</p>
-                <p style="font-style:italic;">Ce document est confidentiel et réservé à l'usage du patient désigné.</p>
-            </div>
-            <div class="signature-box">
-                <div class="signature-line">
-                    Signature & Cachet<br>
-                    Dr. {{ $medecin->name }}
-                </div>
-            </div>
-        </div>
+        <p>{{ $address }}</p>
+        <p>Fix : {{ $fix }} &nbsp;/&nbsp; GSM : {{ $gsm }}</p>
     </div>
 
 </body>

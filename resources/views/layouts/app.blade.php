@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="EasyClinique - Gestion de cabinet médical">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'EasyClinique') — EasyClinique</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    {{-- Fonts bundled locally for offline use. See public/fonts/ --}}
+    <link href="{{ asset('fonts/dm-sans.css') }}" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     @stack('styles')
@@ -70,10 +72,34 @@
             </a>
             @endif
 
+            {{-- Paramètres (médecin uniquement) --}}
+            @if(auth()->user()->isMedecin())
+            <a href="{{ route('settings.index') }}"
+               class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>Paramètres</span>
+            </a>
+            @endif
+
             {{-- Séparateur --}}
             <div class="pt-3 pb-2">
-                <p class="px-4 text-xs font-semibold text-white/30 uppercase tracking-widest">Paramètres</p>
+                <p class="px-4 text-xs font-semibold text-white/30 uppercase tracking-widest">Réseau</p>
             </div>
+
+            {{-- Network Status --}}
+            <a href="{{ route('lan.status') }}"
+               class="nav-link {{ request()->routeIs('lan.*') ? 'active' : '' }}">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0"/>
+                </svg>
+                <span>Réseau local</span>
+                <span class="ml-auto w-2 h-2 rounded-full {{ config('lan.is_server') ? 'bg-accent' : 'bg-primary' }}" title="{{ config('lan.is_server') ? 'Serveur' : 'Client' }}"></span>
+            </a>
 
         </nav>
 
@@ -170,5 +196,86 @@
 
 @livewireScripts
 @stack('scripts')
+
+{{-- Real-time LAN sync: auto-refresh when data changes --}}
+<script>
+(function() {
+    const POLL_INTERVAL = {{ config('lan.polling_interval', 3000) }};
+    let lastCheck = new Date().toISOString();
+    let consecutiveErrors = 0;
+
+    function checkForUpdates() {
+        fetch('/lan/poll?since=' + encodeURIComponent(lastCheck))
+            .then(r => r.json())
+            .then(data => {
+                consecutiveErrors = 0;
+                lastCheck = data.server_time;
+
+                // If data changed, fire a custom event for Livewire/page refresh
+                if (data.has_updates) {
+                    // Dispatch event for Livewire components
+                    if (window.Livewire) {
+                        window.Livewire.dispatch('lan-data-updated', data.updates);
+                    }
+
+                    // Show a subtle notification
+                    showSyncNotification(data.updates);
+                }
+            })
+            .catch(() => {
+                consecutiveErrors++;
+                // If we can't reach the server for 10+ checks, show a warning
+                if (consecutiveErrors > 10) {
+                    showConnectionLost();
+                }
+            });
+    }
+
+    function showSyncNotification(updates) {
+        const total = Object.values(updates).reduce((a, b) => a + b, 0);
+        if (total === 0) return;
+
+        // Check if notification already exists
+        const existing = document.getElementById('lan-sync-notification');
+        if (existing) existing.remove();
+
+        const div = document.createElement('div');
+        div.id = 'lan-sync-notification';
+        div.className = 'fixed bottom-5 right-5 z-50 bg-white border-l-4 border-primary rounded-xl shadow-modal px-5 py-4 max-w-sm transition-all duration-300 cursor-pointer';
+        div.innerHTML = '<div class="flex items-center gap-3">' +
+            '<div class="w-8 h-8 rounded-full bg-primary-light text-primary flex items-center justify-center">🔄</div>' +
+            '<div><p class="text-sm font-medium text-ink">Données mises à jour</p>' +
+            '<p class="text-xs text-ink-muted">' + total + ' modification(s) reçue(s)</p></div></div>';
+        div.onclick = function() {
+            location.reload();
+        };
+        document.body.appendChild(div);
+
+        // Auto-remove after 5 seconds
+        setTimeout(() => div.remove(), 5000);
+    }
+
+    function showConnectionLost() {
+        const existing = document.getElementById('lan-connection-lost');
+        if (existing) return;
+
+        const div = document.createElement('div');
+        div.id = 'lan-connection-lost';
+        div.className = 'fixed bottom-5 left-5 z-50 bg-white border-l-4 border-danger rounded-xl shadow-modal px-5 py-4 max-w-sm';
+        div.innerHTML = '<div class="flex items-center gap-3">' +
+            '<div class="w-8 h-8 rounded-full bg-danger/10 text-danger flex items-center justify-center">⚠️</div>' +
+            '<div><p class="text-sm font-medium text-danger">Connexion perdue</p>' +
+            '<p class="text-xs text-ink-muted">Impossible de joindre le serveur</p></div></div>';
+        document.body.appendChild(div);
+    }
+
+    // Only poll if we're authenticated (check for sidebar presence)
+    if (document.getElementById('sidebar')) {
+        setInterval(checkForUpdates, POLL_INTERVAL);
+        // First check after a short delay
+        setTimeout(checkForUpdates, 1000);
+    }
+})();
+</script>
 </body>
 </html>

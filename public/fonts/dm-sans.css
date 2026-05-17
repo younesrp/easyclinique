@@ -1,0 +1,71 @@
+/*
+ * DM Sans & JetBrains Mono - Self-hosted for offline use
+ *
+ * To complete the offline font setup:
+ * 1. Download DM Sans from https://fonts.google.com/specimen/DM+Sans
+ * 2. Download JetBrains Mono from https://fonts.google.com/specimen/JetBrains+Mono
+ * 3. Use a WOFF2 converter if needed
+ * 4. Place .woff2 files in this directory
+ *
+ * For now, we use system font fallbacks that look great on Windows.
+ */
+
+/* DM Sans - Regular */
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: local('DM Sans'), local('DMSans-Regular'),
+         url('/fonts/DMSans-Regular.woff2') format('woff2');
+}
+
+/* DM Sans - Medium */
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: local('DM Sans Medium'), local('DMSans-Medium'),
+         url('/fonts/DMSans-Medium.woff2') format('woff2');
+}
+
+/* DM Sans - SemiBold */
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: local('DM Sans SemiBold'), local('DMSans-SemiBold'),
+         url('/fonts/DMSans-SemiBold.woff2') format('woff2');
+}
+
+/* DM Sans - Bold */
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: local('DM Sans Bold'), local('DMSans-Bold'),
+         url('/fonts/DMSans-Bold.woff2') format('woff2');
+}
+
+/* JetBrains Mono - Regular */
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: local('JetBrains Mono'), local('JetBrainsMono-Regular'),
+         url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+}
+
+/* JetBrains Mono - Medium */
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: local('JetBrains Mono Medium'), local('JetBrainsMono-Medium'),
+         url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+}
